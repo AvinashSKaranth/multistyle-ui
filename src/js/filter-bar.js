@@ -228,7 +228,7 @@ export function filterBar(root, opts = {}) {
       });
       sWrap.append(sInp);
       if (state.search) {
-        const clr = el('button', 'ms-fb-search-clear', '×');
+        const clr = el('button', 'sm ghost icon ms-fb-search-clear', '×');
         clr.type = 'button';
         clr.setAttribute('aria-label', 'Clear search');
         clr.addEventListener('click', () => {
@@ -260,7 +260,7 @@ export function filterBar(root, opts = {}) {
         const menu = el('div', 'ms-fb-menu');
         menu.addEventListener('click', (e) => e.stopPropagation());
         fields.forEach((f) => {
-          const b = el('button', '', f.label || f.key);
+          const b = el('button', 'sm ghost', f.label || f.key);
           b.type = 'button';
           b.addEventListener('click', () => addFilter(f));
           menu.append(b);

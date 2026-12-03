@@ -14,6 +14,10 @@
     gap: .5rem;
   }
 
+  .ms-fb-row :where(input, select, button) {
+    margin: 0;
+  }
+
   .ms-fb-search {
     position: relative;
     flex: 1 1 220px;
@@ -28,17 +32,9 @@
 
   .ms-fb-search-clear {
     position: absolute;
-    right: .35rem;
+    right: .25rem;
     top: 50%;
     transform: translateY(-50%);
-    padding: .15rem .4rem;
-    min-height: 0;
-    line-height: 1;
-    font-size: .9rem;
-    border: 0;
-    background: transparent;
-    color: var(--ms-c-muted);
-    cursor: pointer;
   }
 
   .ms-fb-chips {
@@ -125,17 +121,6 @@
     width: 100%;
     justify-content: flex-start;
     text-align: left;
-    padding: .4rem .6rem;
-    border: 0;
-    background: transparent;
-    color: var(--ms-c-text);
-    border-radius: var(--ms-c-radius-btn);
-    cursor: pointer;
-    font-size: .88rem;
-  }
-
-  .ms-fb-menu button:hover {
-    background: var(--ms-c-surface-3);
   }
 
   .ms-fb-conj {

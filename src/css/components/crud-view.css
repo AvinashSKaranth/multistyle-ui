@@ -52,6 +52,10 @@
     gap: .5rem;
   }
 
+  .ms-crud-toolbar :where(button, input, select) {
+    margin: 0;
+  }
+
   .ms-crud-bulk {
     display: flex;
     align-items: center;
@@ -132,21 +136,7 @@
     width: 100%;
     justify-content: flex-start;
     text-align: left;
-    padding: .4rem .6rem;
-    border: 0;
-    background: transparent;
-    color: var(--ms-c-text);
-    border-radius: var(--ms-c-radius-btn);
-    cursor: pointer;
-    font-size: .88rem;
-  }
-
-  .ms-crud-row-menu button:hover {
-    background: var(--ms-c-surface-3);
-  }
-
-  .ms-crud-row-menu button.danger {
-    color: var(--ms-c-error);
+    margin: 0;
   }
 
   .ms-crud-footer {

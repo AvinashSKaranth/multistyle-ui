@@ -434,19 +434,19 @@ export function crudView(root, opts = {}) {
             const menu = el('div', 'ms-crud-row-menu');
             menu.addEventListener('click', (e) => e.stopPropagation());
             if (state.allowView) {
-              const b = el('button', '', 'View');
+              const b = el('button', 'sm ghost', 'View');
               b.type = 'button';
               b.addEventListener('click', () => openDetail(row, 'view'));
               menu.append(b);
             }
             if (state.allowEdit) {
-              const b = el('button', '', 'Edit');
+              const b = el('button', 'sm ghost', 'Edit');
               b.type = 'button';
               b.addEventListener('click', () => openDetail(row, 'edit'));
               menu.append(b);
             }
             if (state.allowDelete) {
-              const b = el('button', 'danger', 'Delete');
+              const b = el('button', 'sm ghost error', 'Delete');
               b.type = 'button';
               b.addEventListener('click', () => deleteItem(row));
               menu.append(b);
