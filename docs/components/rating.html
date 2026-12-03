@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Rating — multistyle-ui</title>
+  <link rel="stylesheet" href="../multistyle.min.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script defer src="../multistyle.min.js"></script>
+  <script defer src="../docs.js"></script>
+  <script defer src="../vendor/alpine.min.js"></script>
+  <script defer src="../vendor/chart.umd.min.js"></script>
+  <!-- CDN demos (need network): Prism, Mermaid, Quill, Material Symbols (loaded by multistyle) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-core.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/autoloader/prism-autoloader.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+</head>
+<body data-ms-persist>
+<div id="app" x-data="app" @ms:change.document="tick++">
+<header class="topbar" data-ms-fields="stacked">
+  <div class="topbar-row">
+    <span class="brand">multistyle-ui</span>
+    <nav class="pages" aria-label="Pages"><a href="../index.html">Guide</a><a href="../components.html" aria-current="page">Components</a></nav>
+    <label>Style <select data-ms="style" aria-label="Style"></select></label>
+    <label>Theme
+      <select data-ms="theme" aria-label="Theme" @change="$event.target.value === 'custom' && apply()"></select>
+    </label>
+    <label>Mode <select data-ms="mode" aria-label="Mode"></select></label>
+    <label>Font <select data-ms="font" aria-label="Font"></select></label>
+    <button type="button" class="sm outline" data-ms-mode-toggle>Toggle mode</button>
+    <template x-if="$store.ms.theme === 'custom'">
+      <span class="topbar-row" style="gap:.35rem">
+        <label>Primary <input type="color" aria-label="Primary" :value="p" @input="p = $event.target.value; apply()"></label>
+        <label>Secondary <input type="color" aria-label="Secondary" :value="s" @input="s = $event.target.value; apply()"></label>
+        <label>Surface <input type="color" aria-label="Surface" :value="f" @input="f = $event.target.value; apply()"></label>
+      </span>
+    </template>
+  </div>
+  <div class="bodystr">
+    <code id="bodystr" x-text="bodyTag()"></code>
+    <button type="button" class="sm" data-copy="#bodystr">Copy</button>
+  </div>
+</header>
+<div class="layout">
+<nav id="sidenav" aria-label="Components">
+  <ul>
+      <li><a href="typography.html">Typography</a></li>
+      <li><a href="fonts.html">Fonts</a></li>
+      <li><a href="buttons.html">Buttons</a></li>
+      <li><a href="icons.html">Icons (CDN)</a></li>
+      <li><a href="inputs.html">Inputs</a></li>
+      <li><a href="checkbox-radio.html">Checkbox & Radio</a></li>
+      <li><a href="switch.html">Switch</a></li>
+      <li><a href="range.html">Range</a></li>
+      <li><a href="select.html">Select</a></li>
+      <li><a href="multiselect.html">Multi-select</a></li>
+      <li><a href="textarea.html">Textarea</a></li>
+      <li><a href="fieldset.html">Fieldset & Validation</a></li>
+      <li><a href="group.html">Group</a></li>
+      <li><a href="table.html">Table</a></li>
+      <li><a href="accordion.html">Accordion</a></li>
+      <li><a href="modal.html">Modal</a></li>
+      <li><a href="drawer.html">Drawer</a></li>
+      <li><a href="card.html">Card</a></li>
+      <li><a href="divider.html">Divider</a></li>
+      <li><a href="nav.html">Nav & Breadcrumb</a></li>
+      <li><a href="progress.html">Progress & Meter</a></li>
+      <li><a href="spinner.html">Spinner</a></li>
+      <li><a href="tooltip.html">Tooltip</a></li>
+      <li><a href="alert.html">Alert</a></li>
+      <li><a href="tabs.html">Tabs</a></li>
+      <li><a href="sortable.html">Sortable list</a></li>
+      <li><a href="dropdown.html">Dropdown / Popover</a></li>
+      <li><a href="command.html">Command palette</a></li>
+      <li><a href="toast.html">Toast</a></li>
+      <li><a href="chip.html">Chip, Badge, Avatar</a></li>
+      <li><a href="skeleton.html">Skeleton</a></li>
+      <li><a href="stepper.html">Stepper</a></li>
+      <li><a href="pagination.html">Pagination</a></li>
+      <li><a href="carousel.html">Carousel</a></li>
+      <li><a href="rating.html" aria-current="page">Rating</a></li>
+      <li><a href="dropzone.html">Dropzone</a></li>
+      <li><a href="layout.html">Grid / Layout</a></li>
+      <li><a href="charts.html">Charts</a></li>
+      <li><a href="mermaid.html">Mermaid (CDN)</a></li>
+      <li><a href="editor.html">Text editor (CDN)</a></li>
+      <li><a href="code.html">Code (CDN)</a></li>
+      <li><a href="inline-edit.html">Inline edit</a></li>
+      <li><a href="filter-bar.html">Filter bar</a></li>
+      <li><a href="crud-view.html">CRUD view</a></li>
+      <li><a href="graph-editor.html">Graph editor</a></li>
+  </ul>
+</nav>
+<main>
+  <h1>Rating</h1>
+  <p class="desc">Star rating from radio inputs, pure CSS.</p>
+  
+  
+  <template class="example" data-title="Rating" data-note="Opt-in class. fieldset.rating with radio + label pairs written 5 to 1; labels carry aria-label.">
+    <fieldset class="rating">
+      <input type="radio" name="stars" id="s5"><label for="s5" aria-label="5 stars">★</label>
+      <input type="radio" name="stars" id="s4" checked><label for="s4" aria-label="4 stars">★</label>
+      <input type="radio" name="stars" id="s3"><label for="s3" aria-label="3 stars">★</label>
+      <input type="radio" name="stars" id="s2"><label for="s2" aria-label="2 stars">★</label>
+      <input type="radio" name="stars" id="s1"><label for="s1" aria-label="1 star">★</label>
+    </fieldset>
+  </template>
+  <template class="example" data-title="Display (fractional)" data-note='Read-only: set --value (0-5, any fraction). Sizes .sm / .lg.'>
+    <span class="rating-display" style="--value:3.5" role="img" aria-label="3.5 of 5"></span>
+    <span class="rating-display lg" style="--value:4.2" role="img" aria-label="4.2 of 5"></span>
+  </template>
+  <template class="example" data-title="Interactive sizes and states" data-note='Radios written 5 to 1. .sm / .lg sizes; fieldset disabled or data-readonly stops hover and input. Half-star input is not supported (use the display for fractions).'>
+    <fieldset class="rating sm"><input type="radio" name="s5" id="s5-5"><label for="s5-5">★</label><input type="radio" name="s5" id="s5-4"><label for="s5-4">★</label><input type="radio" name="s5" id="s5-3" checked><label for="s5-3">★</label><input type="radio" name="s5" id="s5-2"><label for="s5-2">★</label><input type="radio" name="s5" id="s5-1"><label for="s5-1">★</label></fieldset>
+    <fieldset class="rating lg" disabled><input type="radio" name="d5" id="d5-5"><label for="d5-5">★</label><input type="radio" name="d5" id="d5-4"><label for="d5-4">★</label><input type="radio" name="d5" id="d5-3" checked><label for="d5-3">★</label><input type="radio" name="d5" id="d5-2"><label for="d5-2">★</label><input type="radio" name="d5" id="d5-1"><label for="d5-1">★</label></fieldset>
+  </template>
+
+</main>
+</div>
+</div>
+</body>
+</html>

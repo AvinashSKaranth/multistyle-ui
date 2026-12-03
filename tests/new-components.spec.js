@@ -59,4 +59,11 @@ test.describe('New components (InlineEdit, FilterBar, CrudView, GraphEditor)', (
     await fc.locator('.ms-ge-palette-btn', { hasText: '+ Decision' }).click();
     await expect(fc.locator('.ms-ge-flow-node')).toHaveCount(1);
   });
+
+  test('Standalone component page docs/components/graph-editor.html works', async ({ page }) => {
+    await page.goto(pathToFileURL(resolve('docs/components/graph-editor.html')).href);
+    await expect(page.locator('#demo-graph')).toBeVisible();
+    await expect(page.locator('#demo-flowchart')).toBeVisible();
+    await expect(page.locator('#sidenav a[aria-current="page"]')).toHaveText('Graph editor');
+  });
 });

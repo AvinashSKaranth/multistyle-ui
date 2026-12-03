@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Fonts — multistyle-ui</title>
+  <link rel="stylesheet" href="../multistyle.min.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script defer src="../multistyle.min.js"></script>
+  <script defer src="../docs.js"></script>
+  <script defer src="../vendor/alpine.min.js"></script>
+  <script defer src="../vendor/chart.umd.min.js"></script>
+  <!-- CDN demos (need network): Prism, Mermaid, Quill, Material Symbols (loaded by multistyle) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-core.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/autoloader/prism-autoloader.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+</head>
+<body data-ms-persist>
+<div id="app" x-data="app" @ms:change.document="tick++">
+<header class="topbar" data-ms-fields="stacked">
+  <div class="topbar-row">
+    <span class="brand">multistyle-ui</span>
+    <nav class="pages" aria-label="Pages"><a href="../index.html">Guide</a><a href="../components.html" aria-current="page">Components</a></nav>
+    <label>Style <select data-ms="style" aria-label="Style"></select></label>
+    <label>Theme
+      <select data-ms="theme" aria-label="Theme" @change="$event.target.value === 'custom' && apply()"></select>
+    </label>
+    <label>Mode <select data-ms="mode" aria-label="Mode"></select></label>
+    <label>Font <select data-ms="font" aria-label="Font"></select></label>
+    <button type="button" class="sm outline" data-ms-mode-toggle>Toggle mode</button>
+    <template x-if="$store.ms.theme === 'custom'">
+      <span class="topbar-row" style="gap:.35rem">
+        <label>Primary <input type="color" aria-label="Primary" :value="p" @input="p = $event.target.value; apply()"></label>
+        <label>Secondary <input type="color" aria-label="Secondary" :value="s" @input="s = $event.target.value; apply()"></label>
+        <label>Surface <input type="color" aria-label="Surface" :value="f" @input="f = $event.target.value; apply()"></label>
+      </span>
+    </template>
+  </div>
+  <div class="bodystr">
+    <code id="bodystr" x-text="bodyTag()"></code>
+    <button type="button" class="sm" data-copy="#bodystr">Copy</button>
+  </div>
+</header>
+<div class="layout">
+<nav id="sidenav" aria-label="Components">
+  <ul>
+      <li><a href="typography.html">Typography</a></li>
+      <li><a href="fonts.html" aria-current="page">Fonts</a></li>
+      <li><a href="buttons.html">Buttons</a></li>
+      <li><a href="icons.html">Icons (CDN)</a></li>
+      <li><a href="inputs.html">Inputs</a></li>
+      <li><a href="checkbox-radio.html">Checkbox & Radio</a></li>
+      <li><a href="switch.html">Switch</a></li>
+      <li><a href="range.html">Range</a></li>
+      <li><a href="select.html">Select</a></li>
+      <li><a href="multiselect.html">Multi-select</a></li>
+      <li><a href="textarea.html">Textarea</a></li>
+      <li><a href="fieldset.html">Fieldset & Validation</a></li>
+      <li><a href="group.html">Group</a></li>
+      <li><a href="table.html">Table</a></li>
+      <li><a href="accordion.html">Accordion</a></li>
+      <li><a href="modal.html">Modal</a></li>
+      <li><a href="drawer.html">Drawer</a></li>
+      <li><a href="card.html">Card</a></li>
+      <li><a href="divider.html">Divider</a></li>
+      <li><a href="nav.html">Nav & Breadcrumb</a></li>
+      <li><a href="progress.html">Progress & Meter</a></li>
+      <li><a href="spinner.html">Spinner</a></li>
+      <li><a href="tooltip.html">Tooltip</a></li>
+      <li><a href="alert.html">Alert</a></li>
+      <li><a href="tabs.html">Tabs</a></li>
+      <li><a href="sortable.html">Sortable list</a></li>
+      <li><a href="dropdown.html">Dropdown / Popover</a></li>
+      <li><a href="command.html">Command palette</a></li>
+      <li><a href="toast.html">Toast</a></li>
+      <li><a href="chip.html">Chip, Badge, Avatar</a></li>
+      <li><a href="skeleton.html">Skeleton</a></li>
+      <li><a href="stepper.html">Stepper</a></li>
+      <li><a href="pagination.html">Pagination</a></li>
+      <li><a href="carousel.html">Carousel</a></li>
+      <li><a href="rating.html">Rating</a></li>
+      <li><a href="dropzone.html">Dropzone</a></li>
+      <li><a href="layout.html">Grid / Layout</a></li>
+      <li><a href="charts.html">Charts</a></li>
+      <li><a href="mermaid.html">Mermaid (CDN)</a></li>
+      <li><a href="editor.html">Text editor (CDN)</a></li>
+      <li><a href="code.html">Code (CDN)</a></li>
+      <li><a href="inline-edit.html">Inline edit</a></li>
+      <li><a href="filter-bar.html">Filter bar</a></li>
+      <li><a href="crud-view.html">CRUD view</a></li>
+      <li><a href="graph-editor.html">Graph editor</a></li>
+  </ul>
+</nav>
+<main>
+  <h1>Fonts</h1>
+  <p class="desc">MS.set({font}) with a curated list, lazy-loaded from Google Fonts</p>
+  
+  
+  <template class="example" data-title="Font picker" data-note="Declarative: a select[data-ms=font] is auto-populated from MS.fonts (auto = style default). Persisted with body[data-ms-persist].">
+  <label>Font <select data-ms="font"></select></label>
+  <p>The quick brown fox jumps over the lazy dog. 0123456789</p>
+  </template>
+  <template class="example" data-title="MS.set / MS.get" data-note="Keys are case-insensitive: 'Inter', 'open-sans'. Any CSS font-family string also works. 'auto' removes the override. ms:change detail includes font.">
+  <div role="group">
+    <button type="button" onclick="MS.set({ font: 'Inter' })">Inter</button>
+    <button type="button" onclick="MS.set({ font: 'Playfair Display' })">Playfair</button>
+    <button type="button" onclick="MS.set({ font: 'JetBrains Mono' })">JetBrains Mono</button>
+    <button type="button" onclick="MS.set({ font: 'Georgia, serif' })">Georgia (CSS)</button>
+    <button type="button" class="outline" onclick="MS.set({ font: 'auto' })">auto</button>
+  </div>
+  <pre><code class="language-javascript">MS.fonts;               // ['auto','system','inter','roboto', ...]
+MS.set({ font: 'inter' });
+MS.get().font;          // 'inter'
+MS.set({ font: 'auto' }, el); // scoped: sets --ms-font on el only</code></pre>
+  </template>
+
+</main>
+</div>
+</div>
+</body>
+</html>

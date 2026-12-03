@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Code — multistyle-ui</title>
+  <link rel="stylesheet" href="../multistyle.min.css">
+  <link rel="stylesheet" href="../docs.css">
+  <script defer src="../multistyle.min.js"></script>
+  <script defer src="../docs.js"></script>
+  <script defer src="../vendor/alpine.min.js"></script>
+  <script defer src="../vendor/chart.umd.min.js"></script>
+  <!-- CDN demos (need network): Prism, Mermaid, Quill, Material Symbols (loaded by multistyle) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-core.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/autoloader/prism-autoloader.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+</head>
+<body data-ms-persist>
+<div id="app" x-data="app" @ms:change.document="tick++">
+<header class="topbar" data-ms-fields="stacked">
+  <div class="topbar-row">
+    <span class="brand">multistyle-ui</span>
+    <nav class="pages" aria-label="Pages"><a href="../index.html">Guide</a><a href="../components.html" aria-current="page">Components</a></nav>
+    <label>Style <select data-ms="style" aria-label="Style"></select></label>
+    <label>Theme
+      <select data-ms="theme" aria-label="Theme" @change="$event.target.value === 'custom' && apply()"></select>
+    </label>
+    <label>Mode <select data-ms="mode" aria-label="Mode"></select></label>
+    <label>Font <select data-ms="font" aria-label="Font"></select></label>
+    <button type="button" class="sm outline" data-ms-mode-toggle>Toggle mode</button>
+    <template x-if="$store.ms.theme === 'custom'">
+      <span class="topbar-row" style="gap:.35rem">
+        <label>Primary <input type="color" aria-label="Primary" :value="p" @input="p = $event.target.value; apply()"></label>
+        <label>Secondary <input type="color" aria-label="Secondary" :value="s" @input="s = $event.target.value; apply()"></label>
+        <label>Surface <input type="color" aria-label="Surface" :value="f" @input="f = $event.target.value; apply()"></label>
+      </span>
+    </template>
+  </div>
+  <div class="bodystr">
+    <code id="bodystr" x-text="bodyTag()"></code>
+    <button type="button" class="sm" data-copy="#bodystr">Copy</button>
+  </div>
+</header>
+<div class="layout">
+<nav id="sidenav" aria-label="Components">
+  <ul>
+      <li><a href="typography.html">Typography</a></li>
+      <li><a href="fonts.html">Fonts</a></li>
+      <li><a href="buttons.html">Buttons</a></li>
+      <li><a href="icons.html">Icons (CDN)</a></li>
+      <li><a href="inputs.html">Inputs</a></li>
+      <li><a href="checkbox-radio.html">Checkbox & Radio</a></li>
+      <li><a href="switch.html">Switch</a></li>
+      <li><a href="range.html">Range</a></li>
+      <li><a href="select.html">Select</a></li>
+      <li><a href="multiselect.html">Multi-select</a></li>
+      <li><a href="textarea.html">Textarea</a></li>
+      <li><a href="fieldset.html">Fieldset & Validation</a></li>
+      <li><a href="group.html">Group</a></li>
+      <li><a href="table.html">Table</a></li>
+      <li><a href="accordion.html">Accordion</a></li>
+      <li><a href="modal.html">Modal</a></li>
+      <li><a href="drawer.html">Drawer</a></li>
+      <li><a href="card.html">Card</a></li>
+      <li><a href="divider.html">Divider</a></li>
+      <li><a href="nav.html">Nav & Breadcrumb</a></li>
+      <li><a href="progress.html">Progress & Meter</a></li>
+      <li><a href="spinner.html">Spinner</a></li>
+      <li><a href="tooltip.html">Tooltip</a></li>
+      <li><a href="alert.html">Alert</a></li>
+      <li><a href="tabs.html">Tabs</a></li>
+      <li><a href="sortable.html">Sortable list</a></li>
+      <li><a href="dropdown.html">Dropdown / Popover</a></li>
+      <li><a href="command.html">Command palette</a></li>
+      <li><a href="toast.html">Toast</a></li>
+      <li><a href="chip.html">Chip, Badge, Avatar</a></li>
+      <li><a href="skeleton.html">Skeleton</a></li>
+      <li><a href="stepper.html">Stepper</a></li>
+      <li><a href="pagination.html">Pagination</a></li>
+      <li><a href="carousel.html">Carousel</a></li>
+      <li><a href="rating.html">Rating</a></li>
+      <li><a href="dropzone.html">Dropzone</a></li>
+      <li><a href="layout.html">Grid / Layout</a></li>
+      <li><a href="charts.html">Charts</a></li>
+      <li><a href="mermaid.html">Mermaid (CDN)</a></li>
+      <li><a href="editor.html">Text editor (CDN)</a></li>
+      <li><a href="code.html" aria-current="page">Code (CDN)</a></li>
+      <li><a href="inline-edit.html">Inline edit</a></li>
+      <li><a href="filter-bar.html">Filter bar</a></li>
+      <li><a href="crud-view.html">CRUD view</a></li>
+      <li><a href="graph-editor.html">Graph editor</a></li>
+  </ul>
+</nav>
+<main>
+  <h1>Code</h1>
+  <p class="desc">Prism syntax highlighting (CDN bridge) and a textarea code editor</p>
+  <p role="alert" data-type="warning" class="net">Requires network (CDN). The rest of this page works offline.</p>
+  
+  <template class="example" data-title="Load Prism from a CDN" data-note="multistyle-ui never bundles Prism. Load core + the autoloader (languages such as js, ts, html, css, json, bash, python, svelte are fetched on demand). No Prism theme CSS: tokens are themed by multistyle-ui.">
+  <pre><code class="language-html">&lt;script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-core.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/autoloader/prism-autoloader.min.js"&gt;&lt;/script&gt;
+&lt;script src="multistyle.min.js"&gt;&lt;/script&gt;</code></pre>
+  </template>
+  <template class="example" data-title="Highlighted block" data-note="Read-only: pre &gt; code with a language-* class. Highlighted on load and for nodes added later.">
+  <pre><code class="language-javascript">// themed by the active style, theme and mode
+export function greet(name = "world") {
+  return `Hello, ${name}!`;
+}</code></pre>
+  <pre><code class="language-css">.card { color: var(--ms-c-primary); padding: 1rem; }</code></pre>
+  <pre><code class="language-bash">npm install multistyle-ui &amp;&amp; npm run build</code></pre>
+  </template>
+  <template class="example" data-title="Code editor" data-note="textarea[data-ms-code=lang]: still the form field (name, value). Tab inserts 2 spaces, Shift+Tab outdents, Esc then Tab moves focus away. Works without Prism (no colors).">
+  <textarea data-ms-code="javascript" name="snippet" rows="6">const total = items
+    .filter((i) => i.active)
+    .reduce((sum, i) => sum + i.price, 0);</textarea>
+  </template>
+  <template class="example" data-title="Line numbers" data-note="Add data-ms-lines.">
+  <textarea data-ms-code="json" data-ms-lines rows="6" spellcheck="false">{
+    "name": "multistyle-ui",
+    "styles": 12,
+    "themes": 30
+  }</textarea>
+  </template>
+  <template class="example" data-title="Read-only editor" data-note="The readonly attribute is honoured (Tab moves focus).">
+  <textarea data-ms-code="html" data-ms-lines readonly rows="4">&lt;button class="outline"&gt;Save&lt;/button&gt;</textarea>
+  </template>
+  <template class="example" data-title="In a form" data-note="The textarea posts as usual; reset restores the original text.">
+  <form onsubmit="event.preventDefault(); this.querySelector('output').textContent = new FormData(this).get('src');">
+    <label>Script
+      <textarea data-ms-code="python" name="src" rows="5">def add(a, b):
+      return a + b</textarea>
+    </label>
+    <div role="group"><button type="submit">Submit</button><button type="reset" class="secondary">Reset</button></div>
+    <pre><output>(submitted value appears here)</output></pre>
+  </form>
+  </template>
+  <template class="example" data-title="Manual init" data-note="MS.code(el, {language, lines}) returns {el, update(), destroy()}. Call update() after setting .value in script.">
+  <textarea id="code-manual" rows="4">SELECT * FROM users WHERE active = true;</textarea>
+  <button type="button" onclick="(window.__c ||= MS.code('#code-manual', { language: 'sql', lines: true })).update()">Init / refresh</button>
+  </template>
+
+</main>
+</div>
+</div>
+</body>
+</html>

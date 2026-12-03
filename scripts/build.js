@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 
 const watch = process.argv.includes('--watch');
 execFileSync(process.execPath, ['scripts/gen-themes.js'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['scripts/gen-component-pages.js'], { stdio: 'inherit' });
 
 const common = { bundle: true, minify: true, logLevel: 'warning' };
 const vendor = [
