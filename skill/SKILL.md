@@ -12,11 +12,11 @@ Semantic HTML is styled with no classes; a few short classes opt in to extras. O
 |---|---|
 | Getting started | [classless-basics](references/getting-started/classless-basics.md), [layout](references/getting-started/layout.md), [fonts](references/getting-started/fonts.md) |
 | Buttons | [buttons](references/buttons/buttons.md), [group](references/buttons/group.md) (button group), [chip-badge-avatar](references/buttons/chip-badge-avatar.md) |
-| Inputs | [inputs](references/inputs/inputs.md) (text, icons/affixes, floating labels), [textarea](references/inputs/textarea.md), [select](references/inputs/select.md), [multiselect](references/inputs/multiselect.md), [checkbox-radio-range-rating](references/inputs/checkbox-radio-range-rating.md), [dropzone](references/inputs/dropzone.md) |
+| Inputs | [inputs](references/inputs/inputs.md) (text, icons/affixes, floating labels), [textarea](references/inputs/textarea.md), [inline-edit](references/inputs/inline-edit.md), [select](references/inputs/select.md), [multiselect](references/inputs/multiselect.md), [checkbox-radio-range-rating](references/inputs/checkbox-radio-range-rating.md), [dropzone](references/inputs/dropzone.md) |
 | Navigation | [tabs](references/navigation/tabs.md), [pagination](references/navigation/pagination.md), [stepper](references/navigation/stepper.md), [command](references/navigation/command.md) (Ctrl/Cmd+K palette) |
 | Overlays (modals, drawers) | [modal](references/overlays/modal.md), [drawer](references/overlays/drawer.md), [dropdown](references/overlays/dropdown.md) (popover), [toast](references/overlays/toast.md) |
-| Data display | [table](references/data-display/table.md), [alert](references/data-display/alert.md), [skeleton-progress-spinner](references/data-display/skeleton-progress-spinner.md), [carousel](references/data-display/carousel.md), [sortable](references/data-display/sortable.md), [icons](references/data-display/icons.md) |
-| Add-ons (CDN) | [charts](references/add-ons/charts.md) (Chart.js), [mermaid](references/add-ons/mermaid.md), [editor](references/add-ons/editor.md) (Quill), [code](references/add-ons/code.md) (Prism) |
+| Data display | [table](references/data-display/table.md), [filter-bar](references/data-display/filter-bar.md), [crud-view](references/data-display/crud-view.md), [alert](references/data-display/alert.md), [skeleton-progress-spinner](references/data-display/skeleton-progress-spinner.md), [carousel](references/data-display/carousel.md), [sortable](references/data-display/sortable.md), [icons](references/data-display/icons.md) |
+| Add-ons (CDN) | [charts](references/add-ons/charts.md) (Chart.js), [mermaid](references/add-ons/mermaid.md), [editor](references/add-ons/editor.md) (Quill), [code](references/add-ons/code.md) (Prism), [graph-editor](references/add-ons/graph-editor.md) (blueprint & flowchart) |
 
 ## 1. CDN setup (order matters)
 ```html
@@ -53,9 +53,9 @@ Typography, buttons, all inputs, checkbox/radio, `input[role=switch]`, range, se
 
 ## 6. JS API (`window.MS`)
 - `MS.set({style,theme,mode,font,primary,secondary,surface}, el?)`, `MS.get(el?)`, `MS.toggleMode()`, `MS.styles / themes / modes / fonts`.
-- `MS.toast(msg,{type,timeout,dismissible,title,position,icon})`; `MS.open(sel)`, `MS.close(sel)`; `MS.command(sel)`; `MS.paginate(nav,{total,current,window})`; `MS.multiselect(el)`; `MS.code(el,{language,lines})`; `MS.chart(canvas,cfg)`; `MS.editor(el)`; `MS.mermaid(el)`; `MS.resolveColor(x)`.
-- Events: `ms:change`, `ms:command`, `ms:sort`, `ms:page`, `ms:select`, `ms:dismiss`.
-- Declarative: `select[data-ms=style|theme|mode|font]`, `data-ms-mode-toggle`, `data-ms-open="#id"`, `data-ms-close`, `data-ms-toast` (`-type -title -position`), `data-ms-dismiss`, `data-ms-sortable`, `data-ms-multiselect`, `data-ms-counter`, `data-ms-code`, `data-ms-autoplay|arrows|dots`, `data-ms-pages`, `data-ms-select`, `data-ms-hover-popover`, `data-ms-chart` (`-data -options`), `data-ms-editor`, body `data-ms-persist`, `data-ms-fonts="off"`, `data-ms-icons="off"`.
+- `MS.toast(msg,{type,timeout,dismissible,title,position,icon})`; `MS.open(sel)`, `MS.close(sel)`; `MS.command(sel)`; `MS.paginate(nav,{total,current,window})`; `MS.multiselect(el)`; `MS.inlineEdit(el,opts)`; `MS.filterBar(el,opts)`, `MS.filter`; `MS.crud(el,opts)`, `MS.dbmr`; `MS.graphEditor(el,opts)`, `MS.graph`; `MS.code(el,{language,lines})`; `MS.chart(canvas,cfg)`; `MS.editor(el)`; `MS.mermaid(el)`; `MS.resolveColor(x)`.
+- Events: `ms:change`, `ms:command`, `ms:sort`, `ms:page`, `ms:select`, `ms:dismiss`, `ms:inline-edit`, `ms:filter`, `ms:search`, `ms:crud-save`, `ms:crud-delete`, `ms:graph-change`.
+- Declarative: `select[data-ms=style|theme|mode|font]`, `data-ms-mode-toggle`, `data-ms-open="#id"`, `data-ms-close`, `data-ms-toast` (`-type -title -position`), `data-ms-dismiss`, `data-ms-sortable`, `data-ms-multiselect`, `data-ms-inline-edit` (`-multiline -rows`), `data-ms-filter-bar`, `data-ms-crud`, `data-ms-graph-editor`, `data-ms-counter`, `data-ms-code`, `data-ms-autoplay|arrows|dots`, `data-ms-pages`, `data-ms-select`, `data-ms-hover-popover`, `data-ms-chart` (`-data -options`), `data-ms-editor`, body `data-ms-persist`, `data-ms-fonts="off"`, `data-ms-icons="off"`.
 
 ## 7. Alpine
 Load after multistyle. `$store.ms` (reactive style/theme/mode/font) and `$ms` (the MS object):
