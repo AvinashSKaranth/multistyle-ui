@@ -1,0 +1,209 @@
+@layer ms.base {
+  .ms-crud {
+    display: flex;
+    flex-direction: column;
+    gap: .85rem;
+    width: 100%;
+    color: var(--ms-c-text);
+  }
+
+  .ms-crud-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+  }
+
+  .ms-crud-title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: .5rem;
+    flex-wrap: wrap;
+  }
+
+  .ms-crud-title {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+  }
+
+  .ms-crud-subtitle {
+    margin: 0;
+    font-size: .88rem;
+    color: var(--ms-c-muted);
+  }
+
+  .ms-crud-count {
+    display: inline-flex;
+    align-items: center;
+    padding: .15rem .55rem;
+    border-radius: 999px;
+    background: var(--ms-c-surface-3);
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--ms-c-muted);
+  }
+
+  .ms-crud-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+  }
+
+  .ms-crud-bulk {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .5rem .75rem;
+    border: var(--ms-c-border-w) solid var(--ms-c-primary);
+    border-radius: var(--ms-c-radius-card);
+    background: color-mix(in oklch, var(--ms-c-primary) 10%, var(--ms-c-surface));
+    font-size: .9rem;
+  }
+
+  .ms-crud-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: var(--ms-c-border-w) solid var(--ms-c-border);
+    border-radius: var(--ms-c-radius-card);
+    background: var(--ms-c-card);
+  }
+
+  .ms-crud-table-wrap table {
+    margin: 0;
+    width: 100%;
+  }
+
+  .ms-crud-th-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .ms-crud-primary-link {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ms-c-primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .ms-crud-primary-link:hover {
+    text-decoration: underline;
+  }
+
+  .ms-crud-actions-cell {
+    position: relative;
+    width: 1%;
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  .ms-crud-row-menu {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    z-index: 60;
+    min-width: 150px;
+    padding: .3rem;
+    border: var(--ms-c-border-w) solid var(--ms-c-border);
+    border-radius: var(--ms-c-radius-card);
+    background: var(--ms-c-card);
+    box-shadow: var(--ms-shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+  }
+
+  .ms-crud-row-menu button {
+    width: 100%;
+    justify-content: flex-start;
+    text-align: left;
+    padding: .4rem .6rem;
+    border: 0;
+    background: transparent;
+    color: var(--ms-c-text);
+    border-radius: var(--ms-c-radius-btn);
+    cursor: pointer;
+    font-size: .88rem;
+  }
+
+  .ms-crud-row-menu button:hover {
+    background: var(--ms-c-surface-3);
+  }
+
+  .ms-crud-row-menu button.danger {
+    color: var(--ms-c-error);
+  }
+
+  .ms-crud-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    font-size: .88rem;
+    color: var(--ms-c-muted);
+  }
+
+  .ms-crud-pager {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+  }
+
+  .ms-crud-detail {
+    border: var(--ms-c-border-w) solid var(--ms-c-border);
+    border-radius: var(--ms-c-radius-card);
+    background: var(--ms-c-card);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .ms-crud-detail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    border-bottom: var(--ms-c-border-w) solid var(--ms-c-border);
+    padding-bottom: .75rem;
+  }
+
+  .ms-crud-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: .85rem;
+  }
+
+  .ms-crud-field-view {
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+  }
+
+  .ms-crud-field-view small {
+    color: var(--ms-c-muted);
+    font-weight: 600;
+  }
+
+  .ms-crud-empty {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--ms-c-muted);
+  }
+}

@@ -59,7 +59,7 @@ With no classes at all you get material + blue + system. Any element can carry t
 
 ## Components
 
-Typography, buttons (incl. tonal, icon, FAB), icons (Material Symbols), inputs (icons/affixes, floating labels (automatic and class-free in material/material3), autoresize textarea, character counter, custom and multi select), checkbox/radio/switch, range, rating, dropzone, fieldset/validation, button group, table, accordion, modal, drawer, command palette (Ctrl/Cmd+K), card, divider, nav/breadcrumb, progress/meter, spinner, tooltip, alert, tabs, sortable list, dropdown/popover (placement, hover), toast, chip/badge/avatar, skeleton, stepper, pagination (generated), carousel (arrows, dots, autoplay), layout, charts (Chart.js), Mermaid, text editor (Quill), code (Prism + textarea editor), fonts (`MS.set({font})`).
+Typography, buttons (incl. tonal, icon, FAB), icons (Material Symbols), inputs (icons/affixes, floating labels (automatic and class-free in material/material3), autoresize textarea, character counter, custom and multi select, inline edit), checkbox/radio/switch, range, rating, dropzone, fieldset/validation, button group, table, filter bar, CRUD view (`dbmr` discovery/query support), graph editor (blueprint & flowchart), accordion, modal, drawer, command palette (Ctrl/Cmd+K), card, divider, nav/breadcrumb, progress/meter, spinner, tooltip, alert, tabs, sortable list, dropdown/popover (placement, hover), toast, chip/badge/avatar, skeleton, stepper, pagination (generated), carousel (arrows, dots, autoplay), layout, charts (Chart.js), Mermaid, text editor (Quill), code (Prism + textarea editor), fonts (`MS.set({font})`).
 
 ## Themes (30)
 
@@ -78,7 +78,7 @@ Or from JS: `MS.set({ primary: '#ff6600', secondary: '#0066ff', surface: '#fffaf
 
 ## JavaScript
 
-`window.MS`: `set` (style, theme, mode, font, colours), `get`, `toggleMode`, `toast`, `command`, `paginate`, `multiselect`, `code`, `chart`, `open`, `close`, `resolveColor`, `fonts`, plus the events `ms:change`, `ms:command`, `ms:sort`, `ms:page`, `ms:select`, `ms:dismiss`, and declarative attributes (`data-ms`, `data-ms-mode-toggle`, `data-ms-open`, `data-ms-toast`, `data-ms-chart`, `data-ms-persist`). See the docs page for the full table.
+`window.MS`: `set` (style, theme, mode, font, colours), `get`, `toggleMode`, `toast`, `command`, `paginate`, `multiselect`, `inlineEdit`, `filterBar`, `filter`, `crud`, `dbmr`, `graphEditor`, `graph`, `code`, `chart`, `open`, `close`, `resolveColor`, `fonts`, plus the events `ms:change`, `ms:command`, `ms:sort`, `ms:page`, `ms:select`, `ms:dismiss`, `ms:inline-edit`, `ms:filter`, `ms:search`, `ms:crud-save`, `ms:crud-delete`, `ms:graph-change`, and declarative attributes (`data-ms`, `data-ms-mode-toggle`, `data-ms-open`, `data-ms-toast`, `data-ms-chart`, `data-ms-persist`, `data-ms-inline-edit`, `data-ms-filter-bar`, `data-ms-crud`, `data-ms-graph-editor`). See the docs page for the full table.
 
 ## Develop
 

@@ -1,0 +1,96 @@
+@layer ms.base {
+  .ms-inline-edit {
+    --_lines: 1;
+    --_pad-y: .45rem;
+    --_pad-x: .65rem;
+    position: relative;
+    display: inline-block;
+    width: 100%;
+    min-width: 0;
+    color: var(--ms-c-text);
+  }
+
+  .ms-inline-edit[data-ms-multiline],
+  .ms-inline-edit.multiline {
+    --_lines: var(--ms-inline-rows, 3);
+  }
+
+  .ms-inline-edit-trigger {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-block-size: calc(var(--_lines) * 1.5em + var(--_pad-y) * 2);
+    padding: var(--_pad-y) var(--_pad-x);
+    border: var(--ms-c-border-w) solid transparent;
+    border-radius: var(--ms-c-radius-input);
+    font: inherit;
+    line-height: var(--ms-line-height);
+    color: inherit;
+    background: transparent;
+    cursor: text;
+    text-decoration-line: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 0.2em;
+    text-decoration-color: color-mix(in oklab, var(--ms-c-text) 45%, transparent);
+    transition: background-color var(--ms-transition), border-color var(--ms-transition);
+  }
+
+  .ms-inline-edit-trigger:hover:not([aria-disabled="true"]) {
+    background: var(--ms-c-surface-2);
+    border-color: var(--ms-c-border);
+  }
+
+  .ms-inline-edit-trigger:focus-visible {
+    outline: 2px solid var(--ms-c-primary);
+    outline-offset: -2px;
+  }
+
+  .ms-inline-edit-trigger.empty::before {
+    content: attr(data-placeholder);
+    color: var(--ms-c-muted);
+    font-style: italic;
+  }
+
+  .ms-inline-edit-trigger.empty:not([data-placeholder])::before {
+    content: "";
+    display: inline-block;
+    inline-size: 1.5em;
+    border-bottom: 1px dotted currentColor;
+  }
+
+  .ms-inline-edit[data-disabled] .ms-inline-edit-trigger,
+  .ms-inline-edit-trigger[aria-disabled="true"] {
+    cursor: default;
+    text-decoration: none;
+    opacity: .65;
+  }
+
+  .ms-inline-edit:not([data-ms-multiline]):not(.multiline) .ms-inline-edit-trigger {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ms-inline-edit[data-ms-multiline] .ms-inline-edit-trigger,
+  .ms-inline-edit.multiline .ms-inline-edit-trigger {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .ms-inline-edit.editing .ms-inline-edit-trigger {
+    visibility: hidden;
+  }
+
+  .ms-inline-edit-control {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: var(--_pad-y) var(--_pad-x);
+    font: inherit;
+    line-height: var(--ms-line-height);
+    resize: none;
+  }
+}

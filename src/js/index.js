@@ -12,6 +12,10 @@ import { init as initCommand } from './command.js'; // MS.command palette
 import { init as initSortable } from './sortable.js'; // [data-ms-sortable]
 import { init as initWidgets } from './widgets.js'; // carousel, pagination, button group, dropdown, alert dismiss
 import { init as initCode } from './code.js';       // MS.code + Prism bridge
+import { init as initInlineEdit } from './inline-edit.js'; // MS.inlineEdit + [data-ms-inline-edit]
+import { init as initFilterBar } from './filter-bar.js';   // MS.filterBar + MS.filter + [data-ms-filter-bar]
+import { init as initCrudView } from './crud-view.js';     // MS.crud + MS.dbmr + [data-ms-crud]
+import { init as initGraphEditor } from './graph-editor.js'; // MS.graphEditor + MS.graph + [data-ms-graph-editor]
 
 const STYLES = ['material', 'material3', 'fluent', 'brutalist', 'pixel', 'neon', 'metro', 'bootstrap', 'cartoon', 'illustration', 'carbon', 'liquid-glass'];
 const THEMES = ['blue', 'red', 'pink', 'fuchsia', 'purple', 'violet', 'indigo', 'azure', 'cyan', 'jade', 'green', 'lime', 'yellow', 'amber', 'pumpkin', 'orange', 'sand', 'grey', 'zinc', 'slate',
@@ -154,7 +158,7 @@ function init() {
     else { if (t.matches('a')) e.preventDefault(); MS.close(t.getAttribute('data-ms-close') || t.closest('dialog')); }
   });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => MS.get().mode === 'system' && fire());
-  [initToast, initTabs, initRipple, initChart, initMermaid, initEditor, initIcons, initForms, initMultiselect, initCommand, initSortable, initWidgets, initCode].forEach((f) => f(MS));
+  [initToast, initTabs, initRipple, initChart, initMermaid, initEditor, initIcons, initForms, initMultiselect, initCommand, initSortable, initWidgets, initCode, initInlineEdit, initFilterBar, initCrudView, initGraphEditor].forEach((f) => f(MS));
 }
 
 window.MS = MS;

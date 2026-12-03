@@ -788,6 +788,33 @@ export function greet(name = "world") {
   </template>
 </section>
 
+<section role="tabpanel" id="c-inline-edit" data-title="Inline edit" data-desc="Click-to-edit single-line or multiline text with Enter/Escape/blur handling.">
+  <template class="example" data-title="Single-line &amp; multiline" data-note="Add data-ms-inline-edit (and data-ms-multiline for textarea). Dispatches ms:inline-edit on commit.">
+    <p><strong>Project name:</strong></p>
+    <div data-ms-inline-edit data-ms-label="project name">multistyle-ui</div>
+    <p style="margin-top:.75rem"><strong>Notes:</strong></p>
+    <div data-ms-inline-edit data-ms-multiline data-ms-rows="3" data-ms-label="notes" data-placeholder="Click to add notes..."></div>
+  </template>
+</section>
+
+<section role="tabpanel" id="c-filter-bar" data-title="Filter bar" data-desc="Search, structured filter chips, AND/OR conjunction, saved views, and dbmr query helpers.">
+  <template class="example" data-title="Declarative filter bar" data-note="Use data-ms-filter-bar with data-ms-config or initialize via MS.filterBar(el, opts).">
+    <div id="demo-fb" data-ms-filter-bar data-ms-config='{"fields":[{"key":"name","label":"Name","type":"text"},{"key":"status","label":"Status","type":"select","options":["active","draft","archived"]},{"key":"score","label":"Score","type":"number"}]}'></div>
+  </template>
+</section>
+
+<section role="tabpanel" id="c-crud-view" data-title="CRUD view" data-desc="Full data table with search, FilterBar, sorting, pagination, selection, and drawer/modal/page detail editing.">
+  <template class="example" data-title="Declarative CRUD view" data-note="Use data-ms-crud with data-ms-config or MS.crud(el, opts). Supports dbmr discovery via MS.dbmr.">
+    <div id="demo-crud" data-ms-crud data-ms-config='{"title":"Users","columns":[{"key":"id","label":"ID","type":"number"},{"key":"name","label":"Name","type":"text","primary":true},{"key":"role","label":"Role","type":"select","options":["Admin","Editor","Viewer"]},{"key":"active","label":"Active","type":"boolean"}],"items":[{"id":1,"name":"Ada Lovelace","role":"Admin","active":true},{"id":2,"name":"Grace Hopper","role":"Editor","active":true},{"id":3,"name":"Alan Turing","role":"Viewer","active":false}]}'></div>
+  </template>
+</section>
+
+<section role="tabpanel" id="c-graph-editor" data-title="Graph editor" data-desc="Node-based blueprint and flowchart editor with pan/zoom, wiring, subgraphs, and execution.">
+  <template class="example" data-title="Blueprint graph editor" data-note="Use data-ms-graph-editor or MS.graphEditor(el, opts). Supports mode: blueprint | flowchart | all.">
+    <div id="demo-graph" data-ms-graph-editor data-ms-config='{"mode":"blueprint","title":"Math Flow"}'></div>
+  </template>
+</section>
+
   </div>
 </section>
 </main>

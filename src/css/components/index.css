@@ -38,3 +38,7 @@
 @import "./command.css";
 @import "./sortable.css";
 @import "./code.css";
+@import "./inline-edit.css";
+@import "./filter-bar.css";
+@import "./crud-view.css";
+@import "./graph-editor.css";

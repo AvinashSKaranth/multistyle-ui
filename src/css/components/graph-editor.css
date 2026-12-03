@@ -1,0 +1,290 @@
+@layer ms.base {
+  .ms-graph-editor {
+    display: grid;
+    grid-template-columns: 200px 1fr 220px;
+    grid-template-rows: auto 1fr;
+    height: 540px;
+    min-height: 400px;
+    border: var(--ms-c-border-w) solid var(--ms-c-border);
+    border-radius: var(--ms-c-radius-card);
+    background: var(--ms-c-card);
+    color: var(--ms-c-text);
+    overflow: hidden;
+  }
+
+  .ms-ge-toolbar {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .5rem .75rem;
+    border-bottom: var(--ms-c-border-w) solid var(--ms-c-border);
+    background: var(--ms-c-surface-2);
+  }
+
+  .ms-ge-toolbar-group {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    flex-wrap: wrap;
+  }
+
+  .ms-ge-breadcrumbs {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    font-size: .88rem;
+    font-weight: 600;
+  }
+
+  .ms-ge-breadcrumbs button {
+    padding: .15rem .4rem;
+    min-height: 0;
+  }
+
+  .ms-ge-palette,
+  .ms-ge-inspector {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    padding: .65rem;
+    overflow-y: auto;
+    background: var(--ms-c-surface-2);
+  }
+
+  .ms-ge-palette {
+    border-right: var(--ms-c-border-w) solid var(--ms-c-border);
+  }
+
+  .ms-ge-inspector {
+    border-left: var(--ms-c-border-w) solid var(--ms-c-border);
+  }
+
+  .ms-ge-cat {
+    font-size: .75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--ms-c-muted);
+    margin: .35rem 0 .15rem;
+  }
+
+  .ms-ge-palette-btn {
+    width: 100%;
+    justify-content: flex-start;
+    text-align: left;
+    font-size: .84rem;
+    padding: .35rem .55rem;
+  }
+
+  .ms-ge-surface {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(circle, color-mix(in oklab, var(--ms-c-text) 16%, transparent) 1px, transparent 1px) 0 0 / 20px 20px,
+      var(--ms-c-surface);
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .ms-ge-surface.panning { cursor: grabbing; }
+
+  .ms-ge-viewport {
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 0;
+  }
+
+  .ms-ge-edges {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .ms-ge-edge-hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 14;
+    pointer-events: stroke;
+    cursor: pointer;
+  }
+
+  .ms-ge-edge-path {
+    fill: none;
+    stroke: var(--ms-c-muted);
+    stroke-width: 2.2;
+    pointer-events: none;
+  }
+
+  .ms-ge-edge.selected .ms-ge-edge-path {
+    stroke: var(--ms-c-primary);
+    stroke-width: 3;
+  }
+
+  .ms-ge-edge-arrow {
+    fill: var(--ms-c-muted);
+    pointer-events: none;
+  }
+
+  .ms-ge-edge.selected .ms-ge-edge-arrow {
+    fill: var(--ms-c-primary);
+  }
+
+  .ms-ge-draft {
+    fill: none;
+    stroke: var(--ms-c-primary);
+    stroke-width: 2;
+    stroke-dasharray: 5 4;
+  }
+
+  .ms-ge-node {
+    position: absolute;
+    border: var(--ms-c-border-w) solid var(--ms-c-border);
+    border-radius: var(--ms-c-radius-card);
+    background: var(--ms-c-card);
+    box-shadow: var(--ms-shadow-sm);
+    cursor: move;
+  }
+
+  .ms-ge-node.selected {
+    border-color: var(--ms-c-primary);
+    box-shadow: 0 0 0 2px var(--ms-c-focus);
+  }
+
+  .ms-ge-node-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .35rem;
+    padding: .45rem .65rem;
+    border-bottom: var(--ms-c-border-w) solid var(--ms-c-border);
+    background: var(--ms-c-surface-3);
+    border-radius: var(--ms-c-radius-card) var(--ms-c-radius-card) 0 0;
+    font-size: .85rem;
+    font-weight: 600;
+  }
+
+  .ms-ge-node-ports {
+    display: flex;
+    justify-content: space-between;
+    padding: .25rem 0;
+  }
+
+  .ms-ge-port-col {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ms-ge-port {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    height: 29px;
+    padding: 0 .45rem;
+    font-size: .8rem;
+    color: var(--ms-c-text);
+  }
+
+  .ms-ge-port.out {
+    justify-content: flex-end;
+  }
+
+  .ms-ge-port-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 2px solid var(--ms-c-primary);
+    background: var(--ms-c-surface);
+    cursor: crosshair;
+    flex: none;
+  }
+
+  .ms-ge-port-dot:hover,
+  .ms-ge-port-dot.pending {
+    background: var(--ms-c-primary);
+  }
+
+  .ms-ge-flow-node {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: .5rem;
+    cursor: move;
+    font-size: .85rem;
+    font-weight: 600;
+  }
+
+  .ms-ge-flow-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .ms-ge-flow-shape {
+    fill: var(--ms-c-card);
+    stroke: var(--ms-c-border);
+    stroke-width: 2;
+  }
+
+  .ms-ge-flow-node.selected .ms-ge-flow-shape {
+    stroke: var(--ms-c-primary);
+    stroke-width: 2.5;
+  }
+
+  .ms-ge-flow-label {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .ms-ge-flow-port {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    margin: -5.5px 0 0 -5.5px;
+    border-radius: 50%;
+    border: 2px solid var(--ms-c-primary);
+    background: var(--ms-c-surface);
+    cursor: crosshair;
+    z-index: 2;
+  }
+
+  .ms-ge-flow-port:hover,
+  .ms-ge-flow-port.pending {
+    background: var(--ms-c-primary);
+  }
+
+  .ms-ge-status {
+    position: absolute;
+    left: .65rem;
+    bottom: .65rem;
+    padding: .25rem .55rem;
+    border-radius: var(--ms-c-radius-btn);
+    background: var(--ms-c-card);
+    border: var(--ms-c-border-w) solid var(--ms-c-border);
+    font-size: .78rem;
+    color: var(--ms-c-muted);
+    pointer-events: none;
+  }
+
+  @media (max-width: 820px) {
+    .ms-graph-editor {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto 340px auto;
+      height: auto;
+    }
+    .ms-ge-palette { border-right: 0; border-bottom: var(--ms-c-border-w) solid var(--ms-c-border); max-height: 140px; }
+    .ms-ge-inspector { border-left: 0; border-top: var(--ms-c-border-w) solid var(--ms-c-border); }
+  }
+}
