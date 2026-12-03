@@ -53,5 +53,10 @@ test.describe('New components (InlineEdit, FilterBar, CrudView, GraphEditor)', (
     await expect(ge.locator('.ms-ge-node')).toHaveCount(1);
     await ge.getByRole('button', { name: 'Run' }).click();
     await expect(ge.locator('.ms-ge-status')).toContainText('Number');
+
+    const fc = page.locator('#demo-flowchart');
+    await expect(fc).toBeVisible();
+    await fc.locator('.ms-ge-palette-btn', { hasText: '+ Decision' }).click();
+    await expect(fc.locator('.ms-ge-flow-node')).toHaveCount(1);
   });
 });
