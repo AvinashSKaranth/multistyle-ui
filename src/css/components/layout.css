@@ -25,4 +25,25 @@
   :where(.divider.vertical) { align-self: stretch; flex-direction: column; min-height: 1.5rem; margin-block: 0; margin-inline: .5rem; }
   :where(.divider.vertical)::before, :where(.divider.vertical)::after { border-top: 0; border-inline-start: var(--ms-c-border-w) solid var(--ms-c-border); }
   :where(.vr) { align-self: stretch; display: inline-block; width: 0; min-height: 1.5rem; margin-inline: .5rem; border-inline-start: var(--ms-c-border-w) solid var(--ms-c-border); }
+
+  /* Optional topbar app-shell preset (no left sidebar): <div class="ms-shell-topbar"><header><nav>...</nav></header><main class="container">...</main></div> */
+  :where(.ms-shell-topbar, .layout-topbar) {
+    display: flex; flex-direction: column; min-height: 100dvh; width: 100%;
+    background: var(--ms-c-bg); color: var(--ms-c-text);
+  }
+  :where(.ms-shell-topbar, .layout-topbar) > :where(header, .topbar) {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: var(--ms-space);
+    padding: .75rem var(--ms-space);
+    background: var(--ms-c-surface); border-bottom: var(--ms-c-border-w) solid var(--ms-c-border);
+  }
+  :where(.ms-shell-topbar, .layout-topbar) > :where(header, .topbar) > :where(nav) {
+    width: 100%; margin-bottom: 0;
+  }
+  :where(.ms-shell-topbar, .layout-topbar) > :where(main) {
+    flex: 1 1 auto; width: 100%; padding-block: var(--ms-space);
+  }
+  :where(.ms-shell-topbar, .layout-topbar) > :where(footer) {
+    padding: var(--ms-space); border-top: var(--ms-c-border-w) solid var(--ms-c-border); color: var(--ms-c-muted);
+  }
 }
