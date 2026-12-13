@@ -53,16 +53,19 @@ export function crudView(root, opts = {}) {
     allowExport: opts.allowExport ?? true,
     serverSide: opts.serverSide ?? false,
     onsave: opts.onsave,
+    onreload: opts.onreload,
     ondelete: opts.ondelete,
     onbulkdelete: opts.onbulkdelete,
     onexport: opts.onexport,
     onquery: opts.onquery,
+    actions: opts.actions || null,
   };
 
   let openMenuId = null;
   let dialogEl = null;
   let fbHost = null;
   let fbInstance = null;
+  let conflictState = null; // { draft, initial, message }
 
   const getColumns = () => {
     if (state.columns.length) return state.columns;
@@ -126,22 +129,71 @@ export function crudView(root, opts = {}) {
     render();
   };
 
-  const saveItem = async (draft, initial) => {
+  const saveItem = async (draft, initial, saveOpts = {}) => {
     let saved = draft;
-    if (state.onsave) {
-      const res = await state.onsave(draft, initial, { isNew: state.isNew });
-      if (res && typeof res === 'object') saved = res;
-    } else if (state.isNew) {
-      if (saved[state.idField] === undefined || saved[state.idField] === '') {
-        saved[state.idField] = Date.now();
+    conflictState = null;
+    try {
+      if (state.onsave) {
+        const res = await state.onsave(draft, initial, { isNew: state.isNew, forceOverwrite: Boolean(saveOpts.forceOverwrite) });
+        if (res === false) return;
+        if (res && typeof res === 'object') saved = res;
+      } else if (state.isNew) {
+        if (saved[state.idField] === undefined || saved[state.idField] === '') {
+          saved[state.idField] = Date.now();
+        }
+        state.items.unshift(saved);
+      } else {
+        const idx = state.items.findIndex((x) => x[state.idField] === initial[state.idField]);
+        if (idx >= 0) state.items[idx] = { ...state.items[idx], ...saved };
       }
-      state.items.unshift(saved);
-    } else {
-      const idx = state.items.findIndex((x) => x[state.idField] === initial[state.idField]);
-      if (idx >= 0) state.items[idx] = { ...state.items[idx], ...saved };
+      root.dispatchEvent(new CustomEvent('ms:crud-save', { detail: { item: saved, isNew: state.isNew }, bubbles: true }));
+      closeDetail();
+    } catch (err) {
+      if (err?.status === 409) {
+        conflictState = { draft, initial, message: err?.message || 'This record was modified elsewhere (409 Conflict).' };
+        if (dialogEl) showDialogDetail(); else render();
+        return;
+      }
+      throw err;
     }
-    root.dispatchEvent(new CustomEvent('ms:crud-save', { detail: { item: saved, isNew: state.isNew }, bubbles: true }));
-    closeDetail();
+  };
+
+  const promptReason = (act, row) => {
+    const dlg = el('dialog');
+    const title = el('h4', '', act.reasonTitle || act.label || 'Provide Reason');
+    title.style.marginTop = '0';
+    const lbl = el('label', '', act.reasonLabel || 'Reason');
+    const ta = el('textarea');
+    ta.rows = 3;
+    ta.placeholder = act.reasonPlaceholder || 'Enter reason...';
+    ta.required = act.reasonRequired !== false;
+    lbl.append(ta);
+    const errEl = el('small', 'error');
+    errEl.style.display = 'none';
+    const foot = el('div', 'ms-crud-toolbar');
+    foot.style.justifyContent = 'flex-end';
+    foot.style.marginTop = '.75rem';
+    const cancel = el('button', 'outline', 'Cancel');
+    cancel.type = 'button';
+    cancel.addEventListener('click', () => { dlg.close(); dlg.remove(); });
+    const submit = el('button', act.danger ? 'error' : '', act.reasonSubmitLabel || act.label || 'Confirm');
+    submit.type = 'button';
+    submit.addEventListener('click', async () => {
+      const reason = ta.value.trim();
+      if (act.reasonRequired !== false && !reason) {
+        errEl.textContent = 'Reason is required.';
+        errEl.style.display = 'block';
+        return;
+      }
+      dlg.close();
+      dlg.remove();
+      const key = act.reasonKey || 'reason';
+      await act.onclick?.(row, { reason, [key]: reason });
+    });
+    foot.append(cancel, submit);
+    dlg.append(title, lbl, errEl, foot);
+    doc.body.append(dlg);
+    dlg.showModal();
   };
 
   const deleteItem = async (item) => {
@@ -172,11 +224,17 @@ export function crudView(root, opts = {}) {
     const grid = el('div', 'ms-crud-form-grid');
     cols.forEach((col) => {
       if (!isEdit) {
+        if (col.hiddenInView) return;
         const box = el('div', 'ms-crud-field-view');
         box.append(el('small', '', col.label || col.key), el('span', '', String(draft[col.key] ?? '—')));
         grid.append(box);
         return;
       }
+      if (col.hiddenInForm) return;
+      if (state.isNew && col.hiddenOnCreate) return;
+      if (!state.isNew && col.hiddenOnEdit) return;
+      const isImmutable = !state.isNew && (col.immutableOnEdit || col.readOnlyOnEdit || col.readOnly || col.key === state.idField);
+
       const lbl = el('label');
       lbl.append(col.label || col.key);
       let input;
@@ -187,22 +245,52 @@ export function crudView(root, opts = {}) {
           const txt = typeof o === 'object' ? o.label : o;
           input.add(new Option(String(txt), String(val), false, String(draft[col.key] ?? '') === String(val)));
         });
+        if (isImmutable) input.disabled = true;
         input.addEventListener('change', () => { draft[col.key] = input.value; });
       } else if (col.type === 'boolean') {
         input = el('input');
         input.type = 'checkbox';
         input.checked = Boolean(draft[col.key]);
+        if (isImmutable) input.disabled = true;
         input.addEventListener('change', () => { draft[col.key] = input.checked; });
-      } else if (col.type === 'textarea') {
+      } else if (col.type === 'richtext' || col.type === 'editor') {
+        if (window.Quill) {
+          input = el('div');
+          input.dataset.msEditor = '';
+          if (draft[col.key]) input.innerHTML = String(draft[col.key]);
+          setTimeout(() => {
+            const ed = window.MS?.editor?.(input, { readOnly: isImmutable });
+            ed?.on('text-change', () => { draft[col.key] = ed.root.innerHTML; });
+          });
+        } else {
+          input = el('textarea');
+          input.rows = col.rows || 5;
+          input.value = draft[col.key] ?? '';
+          if (isImmutable) input.readOnly = true;
+          input.addEventListener('input', () => { draft[col.key] = input.value; });
+        }
+      } else if (col.type === 'file' || col.type === 'dropzone') {
+        input = el('div');
+        input.dataset.msDropzone = '';
+        if (col.accept) input.dataset.accept = col.accept;
+        if (col.multiple) input.dataset.multiple = 'true';
+        if (isImmutable) input.dataset.disabled = 'true';
+        const dz = window.MS?.dropzone?.(input);
+        dz?.input?.addEventListener('change', () => {
+          const fl = dz.getFiles();
+          draft[col.key] = col.multiple ? fl : (fl[0] || null);
+        });
+      } else if (col.type === 'textarea' || col.type === 'multiline') {
         input = el('textarea');
-        input.rows = 3;
+        input.rows = col.rows || 3;
         input.value = draft[col.key] ?? '';
+        if (isImmutable) input.readOnly = true;
         input.addEventListener('input', () => { draft[col.key] = input.value; });
       } else {
         input = el('input');
         input.type = col.type === 'number' ? 'number' : col.type === 'date' ? 'date' : 'text';
         input.value = draft[col.key] ?? '';
-        if (col.key === state.idField && !state.isNew) input.readOnly = true;
+        if (isImmutable) input.readOnly = true;
         input.addEventListener('input', () => {
           draft[col.key] = col.type === 'number' && input.value !== '' ? Number(input.value) : input.value;
         });
@@ -229,7 +317,38 @@ export function crudView(root, opts = {}) {
       footer.append(editBtn);
     }
 
-    wrap.append(head, grid, footer);
+    wrap.append(head);
+    if (isEdit && conflictState) {
+      const banner = el('div', 'ms-crud-error');
+      banner.style.display = 'flex';
+      banner.style.alignItems = 'center';
+      banner.style.justifyContent = 'space-between';
+      banner.style.gap = '.75rem';
+      banner.style.flexWrap = 'wrap';
+      banner.append(el('span', '', conflictState.message));
+      const btns = el('div', 'ms-crud-toolbar');
+      const reloadBtn = el('button', 'sm outline', 'Reload');
+      reloadBtn.type = 'button';
+      reloadBtn.addEventListener('click', async () => {
+        if (state.onreload) {
+          const fresh = await state.onreload(state.activeItem);
+          if (fresh && typeof fresh === 'object') {
+            state.activeItem = fresh;
+            const idx = state.items.findIndex((x) => x[state.idField] === fresh[state.idField]);
+            if (idx >= 0) state.items[idx] = fresh;
+          }
+        }
+        conflictState = null;
+        if (dialogEl) showDialogDetail(); else render();
+      });
+      const overwriteBtn = el('button', 'sm error', 'Overwrite');
+      overwriteBtn.type = 'button';
+      overwriteBtn.addEventListener('click', () => saveItem(conflictState.draft, conflictState.initial, { forceOverwrite: true }));
+      btns.append(reloadBtn, overwriteBtn);
+      banner.append(btns);
+      wrap.append(banner);
+    }
+    wrap.append(grid, footer);
     return wrap;
   }
 
@@ -418,7 +537,8 @@ export function crudView(root, opts = {}) {
           tr.append(td);
         });
 
-        if (state.allowView || state.allowEdit || state.allowDelete) {
+        const rowCustomActions = typeof state.actions === 'function' ? state.actions(row) : (Array.isArray(state.actions) ? state.actions : null);
+        if (state.allowView || state.allowEdit || state.allowDelete || (rowCustomActions && rowCustomActions.length)) {
           const td = el('td', 'ms-crud-actions-cell');
           const mBtn = el('button', 'sm ghost', '⋯');
           mBtn.type = 'button';
@@ -433,23 +553,41 @@ export function crudView(root, opts = {}) {
           if (openMenuId === rid) {
             const menu = el('div', 'ms-crud-row-menu');
             menu.addEventListener('click', (e) => e.stopPropagation());
-            if (state.allowView) {
-              const b = el('button', 'sm ghost', 'View');
-              b.type = 'button';
-              b.addEventListener('click', () => openDetail(row, 'view'));
-              menu.append(b);
-            }
-            if (state.allowEdit) {
-              const b = el('button', 'sm ghost', 'Edit');
-              b.type = 'button';
-              b.addEventListener('click', () => openDetail(row, 'edit'));
-              menu.append(b);
-            }
-            if (state.allowDelete) {
-              const b = el('button', 'sm ghost error', 'Delete');
-              b.type = 'button';
-              b.addEventListener('click', () => deleteItem(row));
-              menu.append(b);
+            if (rowCustomActions && rowCustomActions.length) {
+              rowCustomActions.filter((a) => a && a.visible !== false).forEach((act) => {
+                const b = el('button', `sm ghost${act.danger ? ' error' : ''}`, act.label || act.action);
+                b.type = 'button';
+                if (act.disabled) b.disabled = true;
+                b.addEventListener('click', async () => {
+                  openMenuId = null;
+                  if (act.action === 'view') return openDetail(row, 'view');
+                  if (act.action === 'edit') return openDetail(row, 'edit');
+                  if (act.action === 'delete') return deleteItem(row);
+                  if (act.requireReason || act.promptReason) return promptReason(act, row);
+                  await act.onclick?.(row);
+                  render();
+                });
+                menu.append(b);
+              });
+            } else {
+              if (state.allowView) {
+                const b = el('button', 'sm ghost', 'View');
+                b.type = 'button';
+                b.addEventListener('click', () => openDetail(row, 'view'));
+                menu.append(b);
+              }
+              if (state.allowEdit) {
+                const b = el('button', 'sm ghost', 'Edit');
+                b.type = 'button';
+                b.addEventListener('click', () => openDetail(row, 'edit'));
+                menu.append(b);
+              }
+              if (state.allowDelete) {
+                const b = el('button', 'sm ghost error', 'Delete');
+                b.type = 'button';
+                b.addEventListener('click', () => deleteItem(row));
+                menu.append(b);
+              }
             }
             td.append(menu);
           }

@@ -35,13 +35,41 @@ function fill(r) {
   r.style.setProperty('--_pct', (max > min ? ((r.value - min) / (max - min)) * 100 : 0) + '%');
 }
 
+function initDropzone(z) {
+  if (!z || z._msDropzone) return z?._msDropzone;
+  z.classList.add('dropzone');
+  let input = z.querySelector(':scope > input[type=file]');
+  if (!input) {
+    input = doc.createElement('input');
+    input.type = 'file';
+    if (z.dataset.accept) input.accept = z.dataset.accept;
+    if (z.hasAttribute('data-multiple') && z.getAttribute('data-multiple') !== 'false') input.multiple = true;
+    if (z.dataset.name) input.name = z.dataset.name;
+    if (z.hasAttribute('data-disabled') && z.getAttribute('data-disabled') !== 'false') input.disabled = true;
+    if (!z.textContent.trim()) {
+      const label = doc.createElement('span');
+      label.textContent = z.dataset.label || 'Drop files here or click to upload';
+      z.append(label);
+    }
+    z.append(input);
+  }
+  const api = {
+    input,
+    getFiles: () => Array.from(input.files || []),
+    clear: () => { input.value = ''; files(z, []); },
+  };
+  return (z._msDropzone = api);
+}
+
 function scan(root) {
   if (root.nodeType !== 1) return;
   ph(root);
   root.matches('textarea[data-ms-counter]') && counter(root);
   root.matches('input[type=range]') && fill(root);
+  root.matches('[data-ms-dropzone]') && initDropzone(root);
   root.querySelectorAll('textarea[data-ms-counter]').forEach(counter);
   root.querySelectorAll('input[type=range]').forEach(fill);
+  root.querySelectorAll('[data-ms-dropzone]').forEach(initDropzone);
 }
 
 function files(z, list) {
@@ -51,6 +79,7 @@ function files(z, list) {
 }
 
 export function init(MS) {
+  MS.dropzone = (el) => initDropzone(typeof el === 'string' ? doc.querySelector(el) : el);
   scan(doc.body);
   doc.addEventListener('ms:change', () => ph(doc.body));
   new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach(scan))).observe(doc.body, { childList: true, subtree: true });

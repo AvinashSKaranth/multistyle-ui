@@ -133,6 +133,12 @@ export function createDbmrClient(baseUrl, config = {}) {
     return { ...res, crudProps: mapOptionsToCrudProps(res) };
   }
 
+  async function get(item) {
+    const id = typeof item === 'object' && item !== null ? item[idField] : item;
+    if (id === undefined || id === null || id === '') throw new Error(`Missing primary key "${idField}" for get`);
+    return request(`${cleanBase}/${encodeURIComponent(id)}`, { method: 'GET', headers: await resolveHeaders() });
+  }
+
   async function create(item) {
     return request(cleanBase, { method: 'POST', headers: await resolveHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(item) });
   }
@@ -154,13 +160,15 @@ export function createDbmrClient(baseUrl, config = {}) {
       for (const k of Object.keys(item)) {
         if (JSON.stringify(item[k]) !== JSON.stringify(initialItem[k])) payload[k] = item[k];
       }
-      if (versionField && item[versionField] !== undefined) payload[versionField] = item[versionField];
+      if (versionField && !opts.forceOverwrite && item[versionField] !== undefined) payload[versionField] = item[versionField];
     }
     const extraHeaders = { 'Content-Type': 'application/json' };
-    const etag = item?.__etag || initialItem?.__etag;
-    if (etag) extraHeaders['If-Match'] = etag;
-    else if (versionField && (item?.[versionField] ?? initialItem?.[versionField]) !== undefined) {
-      extraHeaders['If-Match'] = String(item?.[versionField] ?? initialItem?.[versionField]);
+    if (!opts.forceOverwrite) {
+      const etag = item?.__etag || initialItem?.__etag;
+      if (etag) extraHeaders['If-Match'] = etag;
+      else if (versionField && (item?.[versionField] ?? initialItem?.[versionField]) !== undefined) {
+        extraHeaders['If-Match'] = String(item?.[versionField] ?? initialItem?.[versionField]);
+      }
     }
     const cleanPayload = { ...payload };
     delete cleanPayload.__etag;
@@ -212,7 +220,7 @@ export function createDbmrClient(baseUrl, config = {}) {
   }
 
   return {
-    list, discover, options, create, bulkCreate, update, remove, bulkRemove, exportUrl,
+    list, get, discover, options, create, bulkCreate, update, remove, bulkRemove, exportUrl,
     crudHandlers() {
       return {
         serverSide: true,
@@ -223,8 +231,9 @@ export function createDbmrClient(baseUrl, config = {}) {
             if (toCreate[idField] === '') delete toCreate[idField];
             return create(toCreate);
           }
-          return update(draft, initial);
+          return update(draft, initial, { forceOverwrite: meta?.forceOverwrite });
         },
+        onreload: (item) => get(item),
         ondelete: (item) => remove(item),
         onbulkdelete: (items) => bulkRemove(items),
       };

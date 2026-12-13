@@ -372,8 +372,8 @@ export function init(MS) {
   };
   const scan = (n) => {
     if (n.nodeType !== 1) return;
-    n.matches('[data-ms-filter-bar]') && filterBar(n);
-    n.querySelectorAll('[data-ms-filter-bar]').forEach((el) => filterBar(el));
+    n.matches('[data-ms-filter-bar], [data-ms-filterbar]') && filterBar(n);
+    n.querySelectorAll('[data-ms-filter-bar], [data-ms-filterbar]').forEach((el) => filterBar(el));
   };
   scan(doc.body);
   new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach(scan))).observe(doc.body, { childList: true, subtree: true });
