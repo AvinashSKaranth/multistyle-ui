@@ -21,6 +21,7 @@ export function crudView(root, opts = {}) {
     subtitle: opts.subtitle ?? cfgAttr.subtitle ?? '',
     items: [...(opts.items || opts.data || cfgAttr.items || [])],
     columns: opts.columns || cfgAttr.columns || [],
+    hideIdColumns: opts.hideIdColumns ?? cfgAttr.hideIdColumns ?? true,
     idField: opts.idField || cfgAttr.idField || 'id',
     primaryKey: opts.primaryKey || cfgAttr.primaryKey || '',
     titleAction: opts.titleAction || cfgAttr.titleAction || 'edit',
@@ -72,7 +73,9 @@ export function crudView(root, opts = {}) {
     const disc = normalizeDiscovery(state.discovery);
     if (disc.length) return disc;
     if (state.items.length) {
-      return Object.keys(state.items[0]).filter((k) => k !== '__etag').map((k) => ({ key: k, label: k, sortable: true, filterable: true }));
+      return Object.keys(state.items[0])
+        .filter((k) => k !== '__etag' && (!state.hideIdColumns || !k.endsWith('_id')))
+        .map((k) => ({ key: k, label: k, sortable: true, filterable: true }));
     }
     return [];
   };
