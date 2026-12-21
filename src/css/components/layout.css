@@ -38,7 +38,13 @@
     background: var(--ms-c-surface); border-bottom: var(--ms-c-border-w) solid var(--ms-c-border);
   }
   :where(.ms-shell-topbar, .layout-topbar) > :where(header, .topbar) > :where(nav) {
-    width: 100%; margin-bottom: 0;
+    width: 100%; min-width: 0; margin-bottom: 0; overflow-x: auto; scrollbar-width: thin;
+  }
+  :where(.ms-shell-topbar, .layout-topbar) > :where(header, .topbar) > :where(nav) :where(ul) {
+    flex-wrap: nowrap;
+  }
+  :where(.ms-shell-topbar, .layout-topbar) > :where(header, .topbar) > :where(nav) :where(a, button) {
+    white-space: nowrap;
   }
   :where(.ms-shell-topbar, .layout-topbar) > :where(main) {
     flex: 1 1 auto; width: 100%; padding-block: var(--ms-space);

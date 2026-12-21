@@ -16,6 +16,7 @@ import { init as initInlineEdit } from './inline-edit.js'; // MS.inlineEdit + [d
 import { init as initFilterBar } from './filter-bar.js';   // MS.filterBar + MS.filter + [data-ms-filter-bar]
 import { init as initCrudView } from './crud-view.js';     // MS.crud + MS.dbmr + [data-ms-crud]
 import { init as initGraphEditor } from './graph-editor.js'; // MS.graphEditor + MS.graph + [data-ms-graph-editor]
+import { sanitizeHtml } from './sanitize.js';
 
 const STYLES = ['material', 'material3', 'fluent', 'brutalist', 'pixel', 'neon', 'metro', 'bootstrap', 'cartoon', 'illustration', 'carbon', 'liquid-glass'];
 const THEMES = ['blue', 'red', 'pink', 'fuchsia', 'purple', 'violet', 'indigo', 'azure', 'cyan', 'jade', 'green', 'lime', 'yellow', 'amber', 'pumpkin', 'orange', 'sand', 'grey', 'zinc', 'slate',
@@ -122,6 +123,7 @@ const MS = {
 
   open(sel) { const d = typeof sel === 'string' ? doc.querySelector(sel) : sel; d && !d.open && (d.showModal ? d.showModal() : d.setAttribute('open', '')); },
   close(sel) { const d = typeof sel === 'string' ? doc.querySelector(sel) : sel; d && (d.close ? d.close() : d.removeAttribute('open')); },
+  sanitizeHtml,
 };
 
 // keep declarative selects in sync with state
