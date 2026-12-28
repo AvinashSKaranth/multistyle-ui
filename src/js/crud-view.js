@@ -2,6 +2,7 @@
 import { filterBar } from './filter-bar.js';
 import { filterItems } from './filter-utils.js';
 import { normalizeDiscovery, mapOptionsToCrudProps, createDbmrClient } from './dbmr.js';
+import { inlineEdit } from './inline-edit.js';
 
 const doc = document;
 const el = (tag, cls, text) => {
@@ -53,6 +54,7 @@ export function crudView(root, opts = {}) {
     allowDelete: opts.allowDelete ?? true,
     allowExport: opts.allowExport ?? true,
     serverSide: opts.serverSide ?? false,
+    onvalidate: opts.onvalidate,
     onsave: opts.onsave,
     onreload: opts.onreload,
     ondelete: opts.ondelete,
@@ -67,6 +69,38 @@ export function crudView(root, opts = {}) {
   let fbHost = null;
   let fbInstance = null;
   let conflictState = null; // { draft, initial, message }
+  let formError = '';
+
+  const resolveOptions = (col) => (typeof col?.options === 'function' ? col.options() : col?.options);
+
+  const formatCellValue = (item, col) => {
+    const val = item?.[col.key];
+    if (col.render) return col.render(val, item);
+    if (val === null || val === undefined || val === '') return '—';
+    if (col.relationLabel !== undefined && col.relationLabel !== null) {
+      if (typeof col.relationLabel === 'function') {
+        const lbl = col.relationLabel(val, item);
+        if (lbl !== null && lbl !== undefined && lbl !== '') return lbl;
+      } else if (typeof col.relationLabel === 'string') {
+        const lbl = item?.[col.relationLabel];
+        if (lbl !== null && lbl !== undefined && lbl !== '') return lbl;
+      } else if (col.relationLabel instanceof Map) {
+        if (col.relationLabel.has(val)) return col.relationLabel.get(val);
+        if (col.relationLabel.has(String(val))) return col.relationLabel.get(String(val));
+      } else if (typeof col.relationLabel === 'object') {
+        const lbl = col.relationLabel[val] ?? col.relationLabel[String(val)];
+        if (lbl !== null && lbl !== undefined && lbl !== '') return lbl;
+      }
+    }
+    const colOpts = resolveOptions(col);
+    if (Array.isArray(colOpts) && colOpts.length > 0) {
+      const match =
+        colOpts.find((o) => typeof o === 'object' && o !== null && o.value === val) ??
+        colOpts.find((o) => typeof o === 'object' && o !== null && String(o.value) === String(val));
+      if (match) return match.label ?? match.value;
+    }
+    return Array.isArray(val) ? val.join(', ') : String(val);
+  };
 
   const getColumns = () => {
     if (state.columns.length) return state.columns;
@@ -81,7 +115,7 @@ export function crudView(root, opts = {}) {
   };
 
   const getFilterFields = () => getColumns().filter((c) => c.filterable !== false).map((c) => ({
-    key: c.key, label: c.label || c.key, type: c.type || 'text', options: c.options,
+    key: c.key, label: c.label || c.key, type: c.type || 'text', options: resolveOptions(c),
   }));
 
   const getProcessed = () => {
@@ -120,6 +154,7 @@ export function crudView(root, opts = {}) {
     state.activeItem = item ? { ...item } : {};
     state.isNew = !item;
     state.mode = mode;
+    formError = '';
     openMenuId = null;
     if (state.detailMode === 'page') render();
     else showDialogDetail();
@@ -135,7 +170,24 @@ export function crudView(root, opts = {}) {
   const saveItem = async (draft, initial, saveOpts = {}) => {
     let saved = draft;
     conflictState = null;
+    formError = '';
     try {
+      if (state.onvalidate) {
+        const validation = await state.onvalidate(draft, initial, { isNew: state.isNew });
+        if (typeof validation === 'string' && validation.trim()) {
+          formError = validation;
+          if (dialogEl) showDialogDetail(); else render();
+          return;
+        }
+        if (validation && typeof validation === 'object') {
+          const msgs = Object.values(validation).filter(Boolean);
+          if (msgs.length > 0) {
+            formError = msgs.join(' ');
+            if (dialogEl) showDialogDetail(); else render();
+            return;
+          }
+        }
+      }
       if (state.onsave) {
         const res = await state.onsave(draft, initial, { isNew: state.isNew, forceOverwrite: Boolean(saveOpts.forceOverwrite) });
         if (res === false) return;
@@ -144,7 +196,9 @@ export function crudView(root, opts = {}) {
         if (saved[state.idField] === undefined || saved[state.idField] === '') {
           saved[state.idField] = Date.now();
         }
-        state.items.unshift(saved);
+        const existingIdx = state.items.findIndex((x) => x[state.idField] === saved[state.idField]);
+        if (existingIdx >= 0) state.items[existingIdx] = { ...state.items[existingIdx], ...saved };
+        else state.items.unshift(saved);
       } else {
         const idx = state.items.findIndex((x) => x[state.idField] === initial[state.idField]);
         if (idx >= 0) state.items[idx] = { ...state.items[idx], ...saved };
@@ -157,7 +211,8 @@ export function crudView(root, opts = {}) {
         if (dialogEl) showDialogDetail(); else render();
         return;
       }
-      throw err;
+      formError = err?.message || 'Failed to save changes';
+      if (dialogEl) showDialogDetail(); else render();
     }
   };
 
@@ -229,7 +284,7 @@ export function crudView(root, opts = {}) {
       if (!isEdit) {
         if (col.hiddenInView) return;
         const box = el('div', 'ms-crud-field-view');
-        box.append(el('small', '', col.label || col.key), el('span', '', String(draft[col.key] ?? '—')));
+        box.append(el('small', '', col.label || col.key), el('span', '', String(formatCellValue(draft, col))));
         grid.append(box);
         return;
       }
@@ -241,9 +296,10 @@ export function crudView(root, opts = {}) {
       const lbl = el('label');
       lbl.append(col.label || col.key);
       let input;
-      if (col.type === 'select' && Array.isArray(col.options)) {
+      const colOptions = resolveOptions(col);
+      if (col.type === 'select' && Array.isArray(colOptions)) {
         input = el('select');
-        col.options.forEach((o) => {
+        colOptions.forEach((o) => {
           const val = typeof o === 'object' ? o.value : o;
           const txt = typeof o === 'object' ? o.label : o;
           input.add(new Option(String(txt), String(val), false, String(draft[col.key] ?? '') === String(val)));
@@ -321,6 +377,11 @@ export function crudView(root, opts = {}) {
     }
 
     wrap.append(head);
+    if (isEdit && formError) {
+      const errBanner = el('div', 'ms-crud-error', formError);
+      errBanner.setAttribute('role', 'alert');
+      wrap.append(errBanner);
+    }
     if (isEdit && conflictState) {
       const banner = el('div', 'ms-crud-error');
       banner.style.display = 'flex';
@@ -528,14 +589,37 @@ export function crudView(root, opts = {}) {
 
         cols.forEach((col) => {
           const td = el('td');
-          const val = col.render ? col.render(row[col.key], row) : row[col.key];
-          if (col.key === pKey && (state.allowView || state.allowEdit)) {
-            const btn = el('button', 'ms-crud-primary-link', String(val ?? '—'));
-            btn.type = 'button';
-            btn.addEventListener('click', () => openDetail(row, state.titleAction === 'view' && state.allowView ? 'view' : 'edit'));
-            td.append(btn);
+          if (col.inlineEdit && state.allowEdit) {
+            const host = el('span');
+            inlineEdit(host, {
+              value: String(row[col.key] ?? ''),
+              label: col.label || col.key,
+              onUpdate: async (next, prev) => {
+                if (next === prev) return;
+                const updated = { ...row, [col.key]: next };
+                if (state.onsave) {
+                  const res = await state.onsave(updated, row, { isNew: false, inlineField: col.key });
+                  if (res === false) return;
+                  const saved = res && typeof res === 'object' ? res : updated;
+                  const idx = state.items.findIndex((x) => x[state.idField] === saved[state.idField]);
+                  if (idx >= 0) state.items[idx] = saved;
+                } else {
+                  const idx = state.items.findIndex((x) => x[state.idField] === row[state.idField]);
+                  if (idx >= 0) state.items[idx] = updated;
+                }
+              },
+            });
+            td.append(host);
           } else {
-            td.textContent = val == null ? '—' : Array.isArray(val) ? val.join(', ') : String(val);
+            const val = formatCellValue(row, col);
+            if (col.key === pKey && (state.allowView || state.allowEdit)) {
+              const btn = el('button', 'ms-crud-primary-link', String(val));
+              btn.type = 'button';
+              btn.addEventListener('click', () => openDetail(row, state.titleAction === 'view' && state.allowView ? 'view' : 'edit'));
+              td.append(btn);
+            } else {
+              td.textContent = String(val);
+            }
           }
           tr.append(td);
         });

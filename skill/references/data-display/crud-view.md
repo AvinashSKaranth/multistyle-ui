@@ -27,4 +27,6 @@ const crud = MS.crud('#users-crud', {
 });
 ```
 - `MS.dbmr`: `normalizeDiscovery(discovery)`, `mapOptionsToCrudProps(optionsRes)`, `createDbmrClient(baseUrl, config)`.
+- Columns support `options` (array or `() => array`), `relationLabel` (function, sibling field name, `Map`, or object lookup for `*_id` display labels), and `inlineEdit: true` (uses `MS.inlineEdit`).
+- `onvalidate(draft, initial, { isNew })` runs before `onsave`; returning a string or `{ field: message }` shows an inline form error banner.
 - Events: `ms:crud-save`, `ms:crud-delete`.
